@@ -7,12 +7,20 @@ const toast=message=>{const el=document.querySelector('#toast');el.textContent=m
 async function api(path,method='GET',data){const r=await fetch('/api/'+path+(path.includes('?')?'&':'?')+'preview='+(preview?'1':'0'),{method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});const b=await r.json();if(!r.ok)throw new Error(b.error);return b;}
 const photo=r=>r?.photo?`/api/photos/${r.photo}`:null;
 const name=id=>state.users.find(u=>u.id===id)?.name||'';
-function header(){return `<header class="topbar"><a class="brand" href="#today"><span class="brand-icon">♡</span><span>E<span class="amp">&</span>N <small>DICIEMBRE · 2026</small></span></a><nav aria-label="Navegación principal">${[['today','Hoy'],['calendar','Nuestro calendario'],['settings','Configuración']].map(([id,label])=>`<a href="#${id}" class="${screen===id?'active':''}"><span>${icons[id]}</span> ${label}</a>`).join('')}</nav><button class="profile" id="logout" title="Cerrar sesión">${esc(name(state.me).slice(0,1))}<span>Salir</span></button></header>${preview?'<div class="preview-bar">MODO DE PRUEBA · Los recuerdos de prueba están separados de los reales. <button id="exit-preview">Salir de prueba</button></div>':''}`;}
+function header(){return `<header class="topbar"><a class="brand" href="#today"><span class="brand-icon">♡</span><span>E<span class="amp">&</span>N <small>DICIEMBRE · 2026</small></span></a><nav aria-label="Navegación principal">${[['today','Hoy'],['calendar','Nuestro calendario'],['settings','Configuración']].filter(([id])=>id!=='settings'||state.me===0).map(([id,label])=>`<a href="#${id}" class="${screen===id?'active':''}"><span>${icons[id]}</span> ${label}</a>`).join('')}</nav><button class="profile" id="logout" title="Cerrar sesión">${esc(name(state.me).slice(0,1))}<span>Salir</span></button></header>${preview?'<div class="preview-bar">MODO DE PRUEBA · Los recuerdos de prueba están separados de los reales. <button id="exit-preview">Salir de prueba</button></div>':''}`;}
 function layout(content){app.innerHTML=header()+`<main>${content}</main><footer>Hecho para nosotros <span>♡</span> Un diciembre para recordar.</footer>`;document.querySelector('#logout').onclick=()=>guard(async()=>{await api('logout','POST');state=null;drafts.clear();await start();});document.querySelector('#exit-preview')?.addEventListener('click',()=>guard(()=>togglePreview(false)));bindNavigation();}
 function bindNavigation(){document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const target=a.getAttribute('href').slice(1);if(['today','calendar','settings'].includes(target)){screen=target;if(target==='today')selectedDay=undefined;location.hash=target;guard(async()=>{await refresh();await render();});}});}
 async function refresh(){state=await api('state');}
 async function togglePreview(on){preview=on;sessionStorage.setItem('preview',on?'1':'0');selectedDay=undefined;record=null;await refresh();screen='today';await render();}
-async function render(){if(screen==='settings')return settingsPage();if(screen==='calendar')return calendarPage();await todayPage();}
+async function render() {
+  if (screen === 'settings') {
+    if (state.me === 0) return settingsPage();
+    screen = 'today';
+    history.replaceState(null, '', '#today');
+  }
+  if (screen === 'calendar') return calendarPage();
+  await todayPage();
+}
 function heading(kicker,title,subtitle){return `<div class="page-heading"><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${subtitle}</p></div>`;}
 async function todayPage(){
   const day=selectedDay||(preview?1:state.today);

@@ -96,9 +96,10 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const records = db.prepare('SELECT key, value FROM days').all().filter(r => r.key.startsWith(preview ? 'demo:' : 'real:')).map(r => JSON.parse(r.value));
         const first = lockedFirst(preview ? 'demo' : 'real') ?? lockedFirst('real');
-        return json({ me: session.user_id, users: users(), settings: { ...settings, first: first ?? settings.first }, firstLocked: first !== null, today, date, records, preview });
+        return json({ me: session.user_id, users: users(), settings: session.user_id === 0 ? { ...settings, first: first ?? settings.first } : null, firstLocked: first !== null, today, date, records, preview });
       }
       if (req.method === 'PUT' && url.pathname === '/api/settings') {
+        if (session.user_id !== 0) fail(403, 'Solo la primera cuenta puede cambiar la configuración.');
         const b = await body(req);
         if (![0,1].includes(b.first) || !Number.isInteger(b.count) || b.count < 1 || b.count > 6 || !Array.isArray(b.categories) || !b.categories.length || b.categories.some(c => typeof c !== 'string' || c.length > 40) || !Array.isArray(b.missions) || b.missions.length > 200 || b.missions.some(m => typeof m.id !== 'string' || typeof m.text !== 'string' || !m.text.trim() || m.text.length > 300 || !b.categories.includes(m.category)) || new Set(b.missions.map(m => m.id)).size !== b.missions.length || b.missions.length < b.count) fail(400, 'Revisa las misiones: debe haber suficientes para la selección diaria.');
         const realFirst = lockedFirst('real');

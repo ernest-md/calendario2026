@@ -38,10 +38,11 @@ begin
   first_slot := coalesce(locked_slot,(cfg->>'first')::integer);
   if action='state' then
     return jsonb_build_object('me',me,'users',(select jsonb_agg(jsonb_build_object('id',slot,'name',name) order by slot) from calendar_private.members),
-      'settings',cfg || jsonb_build_object('first',first_slot),'firstLocked',locked_slot is not null,
+      'settings',case when me=0 then cfg || jsonb_build_object('first',first_slot) end,'firstLocked',locked_slot is not null,
       'today',today,'date',d,'preview',demo,'records',coalesce((select jsonb_agg(value order by day) from calendar_private.days as days
       where days.demo=calendar_api.demo and (calendar_api.demo or day<=today)), '[]'::jsonb));
   elsif action='settings' then
+    if me<>0 then raise exception 'Solo Ernest puede cambiar la configuración.' using errcode='42501'; end if;
     if jsonb_typeof(payload->'first') is distinct from 'number' or (payload->>'first')::numeric not in (0,1)
       or jsonb_typeof(payload->'count') is distinct from 'number' or (payload->>'count') !~ '^[1-6]$'
       or jsonb_typeof(payload->'missions') is distinct from 'array' or jsonb_typeof(payload->'categories') is distinct from 'array' then
