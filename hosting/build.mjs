@@ -8,7 +8,8 @@ function replace(before,after) {
   if (!app.includes(before)) throw Error('No se encuentra el punto de integración: '+before);
   app=app.replace(before,()=>after);
 }
-replace('const app=', "import { cloudApi, cloudPhoto, cloudLogin } from './cloud.js';\nconst app=");
+replace('const app=', "import { cloudApi, cloudPhoto, cloudLogin, resolveCloudCollage } from './cloud.js';\nconst app=");
+replace('mountCollage(background, photos);','mountCollage(background, photos, resolveCloudCollage);');
 const startApi=app.indexOf('async function api(');
 const endApi=app.indexOf('const name=',startApi);
 app=app.slice(0,startApi)+`async function api(path,method='GET',data) {
@@ -48,5 +49,5 @@ for(const field of ['id','start_url','scope']) config[field]='./';
 for(const icon of config.icons) icon.src='.'+icon.src;
 await writeFile(manifest,JSON.stringify(config));
 const sw='dist/sw.js';
-await writeFile(sw,(await readFile(sw,'utf8')).replace("['/style.css','/app.js','/icon.svg']", "['style.css','app.js','icon.svg'].map(path=>new URL(path,self.registration.scope).pathname)").replace('k!==CACHE','k.startsWith("en-shell-") && k!==CACHE'));
+await writeFile(sw,(await readFile(sw,'utf8')).replace("['/style.css','/app.js','/icon.svg','/collage.js']", "['style.css','app.js','icon.svg','collage.js','cloud.js'].map(path=>new URL(path,self.registration.scope).pathname)").replace('k!==CACHE','k.startsWith("en-shell-") && k!==CACHE'));
 await writeFile('dist/.nojekyll','');

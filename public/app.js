@@ -1,3 +1,4 @@
+import { mountCollage } from './collage.js';
 const app=document.querySelector('#app');
 let state, screen='today', selectedDay, record, busy=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,21 @@ async function api(path,method='GET',data){const r=await fetch('/api/'+path,{met
 const photo=r=>r?.photo?`/api/photos/${r.photo}`:null;
 const name=id=>state.users.find(u=>u.id===id)?.name||'';
 function header(){return `<header class="topbar"><a class="brand" href="#today"><span class="brand-icon">♡</span><span>E<span class="amp">&</span>N <small>DICIEMBRE · 2026</small></span></a><nav aria-label="Navegación principal">${[['today','Hoy'],['calendar','Nuestro calendario'],['settings','Configuración']].filter(([id])=>id!=='settings'||state.me===0).map(([id,label])=>`<a href="#${id}" class="${screen===id?'active':''}"><span>${icons[id]}</span> ${label}</a>`).join('')}</nav><button class="profile" id="logout" title="Cerrar sesión">${esc(name(state.me).slice(0,1))}<span>Salir</span></button></header>`;}
-function layout(content){app.innerHTML=header()+`<main>${content}</main><footer>Hecho para nosotros <span>♡</span> Un diciembre para recordar.</footer>`;document.querySelector('#logout').onclick=()=>guard(async()=>{await api('logout','POST');state=null;drafts.clear();await start();});bindNavigation();}
+function layout(content){syncCollage();app.innerHTML=header()+`<main>${content}</main><footer>Hecho para nosotros <span>♡</span> Un diciembre para recordar.</footer>`;document.querySelector('#logout').onclick=()=>guard(async()=>{await api('logout','POST');state=null;syncCollage();drafts.clear();await start();});bindNavigation();}
+function syncCollage() {
+  const photos = state?.collage ?? [];
+  let background = document.querySelector('#photo-collage');
+  if (!photos.length) {
+    background?.remove();
+    return;
+  }
+  if (background) return;
+  background = document.createElement('div');
+  background.id = 'photo-collage';
+  background.setAttribute('aria-hidden', 'true');
+  document.body.prepend(background);
+  mountCollage(background, photos);
+}
 function bindNavigation(){document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const target=a.getAttribute('href').slice(1);if(['today','calendar','settings'].includes(target)){screen=target;if(target==='today')selectedDay=undefined;location.hash=target;guard(async()=>{await refresh();await render();});}});}
 async function refresh(){state=await api('state');}
 async function render() {

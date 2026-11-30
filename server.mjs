@@ -1,12 +1,20 @@
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectMissions, madridDate, giftGiver } from './src/logic.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+const backgrounds = join(root, 'fotos_background');
+const collagePhotos = existsSync(backgrounds)
+  ? readdirSync(backgrounds, {withFileTypes:true})
+      .filter(entry => entry.isFile() && /\.jpe?g$/i.test(entry.name))
+      .map(entry => ({path:join(backgrounds,entry.name)}))
+      .map(photo => ({...photo,size:statSync(photo.path).size}))
+      .sort((a,b) => a.size-b.size)
+  : [];
 const data = process.env.DATA_DIR || join(root, 'data');
 mkdirSync(join(data, 'photos'), { recursive: true });
 const db = new DatabaseSync(join(data, 'calendar.sqlite'));
@@ -96,7 +104,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const records = db.prepare('SELECT key, value FROM days').all().filter(r => r.key.startsWith(preview ? 'demo:' : 'real:')).map(r => JSON.parse(r.value));
         const first = lockedFirst(preview ? 'demo' : 'real') ?? lockedFirst('real');
-        return json({ me: session.user_id, users: users(), settings: session.user_id === 0 ? { ...settings, first: first ?? settings.first } : null, firstLocked: first !== null, today, date, records, preview });
+        return json({ me: session.user_id, users: users(), settings: session.user_id === 0 ? { ...settings, first: first ?? settings.first } : null, firstLocked: first !== null, today, date, records, preview, collage: collagePhotos.map((_,i)=>'/api/collage/'+i) });
       }
       if (req.method === 'PUT' && url.pathname === '/api/settings') {
         if (session.user_id !== 0) fail(403, 'Solo la primera cuenta puede cambiar la configuración.');
@@ -136,6 +144,13 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && /^\/api\/photos\/[a-f0-9]{32}\.jpg$/.test(url.pathname)) {
         const path = join(data, 'photos', url.pathname.split('/').pop()); if (!existsSync(path)) fail(404, 'Foto no encontrada.');
         res.writeHead(200, {'Content-Type':'image/jpeg','Cache-Control':'private, max-age=3600'}); return res.end(readFileSync(path));
+      }
+      const collage = url.pathname.match(/^\/api\/collage\/(\d+)$/);
+      if (req.method === 'GET' && collage) {
+        const photo = collagePhotos[Number(collage[1])];
+        if (!photo) fail(404, 'Foto no encontrada.');
+        res.writeHead(200, {'Content-Type':'image/jpeg','Cache-Control':'private, no-store'});
+        return res.end(readFileSync(photo.path));
       }
       fail(404, 'No encontrado.');
     }
