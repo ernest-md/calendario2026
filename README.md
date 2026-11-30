@@ -1,6 +1,6 @@
 # Calendario E&N 2026
 
-Web privada para dos personas: 24 días de adviento, turnos alternos, misiones aleatorias persistentes, dedicatorias y fotografías. Incluye un calendario de prueba independiente.
+Web privada para dos personas: 24 días de adviento, turnos alternos, misiones aleatorias persistentes, dedicatorias y fotografías.
 
 ## Arrancar
 
@@ -21,7 +21,6 @@ Para desarrollo: `npm.cmd run dev`. Para comprobar la lógica: `npm.cmd test`.
 - **Quien regala:** escribe la dedicatoria. Ambos pueden añadir o cambiar la foto del recuerdo en cualquier día abierto.
 - **Calendario:** muestra fotografías y dedicatorias de días pasados. Los días futuros permanecen cerrados.
 - **Configuración:** quién empieza, número de misiones y lista por categorías. Los cambios afectan a días que todavía no se hayan abierto. Se intenta elegir una misión por categoría, en el orden de la lista, hasta llegar al número configurado; después se completa al azar sin duplicados.
-- **Modo de prueba:** permite recorrer los 24 días con recuerdos separados. Cambiar de persona requiere cerrar sesión e iniciar la de la otra persona. La configuración de misiones es común al modo real y al de prueba.
 
 ## Datos y fotos
 

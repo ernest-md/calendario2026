@@ -10,7 +10,7 @@ async function rememberPhotos(records) {
   if (error) throw error;
   for (const item of data) if (item.signedUrl) links.set(item.path, item.signedUrl);
 }
-export async function cloudApi(path, method, data, demo) {
+export async function cloudApi(path, method, data) {
   if (path === 'logout') {
     const { error } = await client.auth.signOut({scope:'local'});
     if (error) throw error;
@@ -23,13 +23,13 @@ export async function cloudApi(path, method, data, demo) {
   const action = n === null ? path : method === 'PATCH' ? 'patch' : 'day';
   let payload = data || {};
   if (payload.photo) {
-    const photo = (demo ? 'demo' : 'real') + '/' + n + '/' + crypto.randomUUID() + '.jpg';
+    const photo = 'real/' + n + '/' + crypto.randomUUID() + '.jpg';
     const blob = await (await fetch(payload.photo)).blob();
     const { error } = await bucket.upload(photo, blob, {contentType:'image/jpeg'});
     if (error) throw error;
     payload = {...payload, photo};
   }
-  const { data: result, error } = await client.rpc('calendar_api', {action, demo, n, payload});
+  const { data: result, error } = await client.rpc('calendar_api', {action, n, payload});
   if (error) throw error;
   await rememberPhotos(action === 'state' ? result.records : [result]);
   return result;

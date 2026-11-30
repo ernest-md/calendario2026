@@ -12,7 +12,7 @@ replace('const app=', "import { cloudApi, cloudPhoto, cloudLogin } from './cloud
 const startApi=app.indexOf('async function api(');
 const endApi=app.indexOf('const name=',startApi);
 app=app.slice(0,startApi)+`async function api(path,method='GET',data) {
-  return cloudApi(path,method,data,preview);
+  return cloudApi(path,method,data);
 }
 const photo=record=>cloudPhoto(record?.photo);
 `+app.slice(endApi);

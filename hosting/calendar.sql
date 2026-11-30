@@ -31,6 +31,7 @@ begin
   demo := coalesce(demo,false);
   select m.slot into me from calendar_private.members m join auth.users u on lower(u.email)=m.email where u.id=auth.uid() and u.email_confirmed_at is not null;
   if me is null then raise exception 'Esta cuenta no tiene acceso al calendario.' using errcode='42501'; end if;
+  if demo then raise exception 'El modo de prueba ya está cerrado. Recarga la página.' using errcode='42501'; end if;
   perform pg_advisory_xact_lock(20261224);
   select value into cfg from calendar_private.settings;
   select ((value->>'giver')::integer+day-1)%2 into locked_slot
