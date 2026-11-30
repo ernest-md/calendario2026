@@ -59,7 +59,7 @@ begin
     if locked_slot is not null and (payload->>'first')::integer <> locked_slot then raise exception 'El primer turno ya está fijado.'; end if;
     if demo then payload := payload || jsonb_build_object('first',cfg->'first');
     elsif locked_slot is not null then payload := payload || jsonb_build_object('first',locked_slot); end if;
-    update calendar_private.settings set value=payload;
+    update calendar_private.settings set value=payload where singleton = true;
     return '{"ok":true}'::jsonb;
   end if;
   if action is null or action not in ('day','patch') or n is null or n not between 1 and 24 or (not demo and n>today) then
