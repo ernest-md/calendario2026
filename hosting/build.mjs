@@ -25,14 +25,14 @@ app=app.slice(0,startLogin)+`async function start() {
     screen=['today','calendar','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
     await render();
   } catch (error) {
-    app.innerHTML='<main class="auth"><div class="auth-brand">E<span>&</span>N</div><h1>Un diciembre<br><em>para nosotros.</em></h1><section class="auth-card"><h2>Entrar en vuestro calendario</h2><form id="cloud-login"><label class="field-label" for="email">Tu correo</label><input id="email" type="email" autocomplete="email" required><button class="primary">Enviarme un enlace</button><p id="auth-error" role="status"></p></form></section></main>';
+    app.innerHTML='<main class="auth"><div class="auth-brand">E<span>&</span>N</div><h1>Un diciembre<br><em>para nosotros.</em></h1><section class="auth-card"><h2>Entrar en vuestro calendario</h2><form id="cloud-login"><label class="field-label" for="email">Tu correo</label><input id="email" type="email" autocomplete="email" required><label class="field-label" for="password">Tu contraseña</label><input id="password" type="password" autocomplete="current-password" required><button class="primary">Entrar</button><p id="auth-error" role="status"></p></form></section></main>';
     const status=document.querySelector('#auth-error');
     if (!error.message.includes('Entra para')) status.textContent=error.message;
     document.querySelector('#cloud-login').onsubmit=e=>{
       e.preventDefault();
       guard(async()=>{
-        await cloudLogin(document.querySelector('#email').value);
-        status.textContent='Revisa tu correo y abre el enlace en este navegador.';
+        await cloudLogin(document.querySelector('#email').value,document.querySelector('#password').value);
+        await start();
       });
     };
   }

@@ -34,7 +34,7 @@ export async function cloudApi(path, method, data, demo) {
   await rememberPhotos(action === 'state' ? result.records : [result]);
   return result;
 }
-export async function cloudLogin(email) {
-  const { error } = await client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL('./',location.href).href}});
+export async function cloudLogin(email, password) {
+  const { error } = await client.auth.signInWithPassword({email,password});
   if (error) throw error;
 }

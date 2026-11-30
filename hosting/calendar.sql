@@ -29,7 +29,7 @@ declare
   picked jsonb;
 begin
   demo := coalesce(demo,false);
-  select slot into me from calendar_private.members where uid=auth.uid();
+  select m.slot into me from calendar_private.members m join auth.users u on lower(u.email)=m.email where u.id=auth.uid() and u.email_confirmed_at is not null;
   if me is null then raise exception 'Esta cuenta no tiene acceso al calendario.' using errcode='42501'; end if;
   perform pg_advisory_xact_lock(20261224);
   select value into cfg from calendar_private.settings;

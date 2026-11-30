@@ -39,7 +39,13 @@ Para usarlo desde cualquier lugar, despliega el servidor Node con **HTTPS y alma
 - `DATA_DIR`: carpeta persistente para base de datos y fotos.
 - `COOKIE_SECURE=true`: activar al servir mediante HTTPS.
 
-La publicación no está configurada ni realizada. Antes de exponerlo públicamente, configura los dos accesos, activa HTTPS y limita intentos de inicio de sesión en el proxy/hosting. No hay recuperación por email de contraseñas en esta versión.
+La alternativa con Node requiere configurar los dos accesos, activar HTTPS y limitar intentos de inicio de sesión en el proxy o el alojamiento.
+
+## GitHub Pages y Supabase
+
+El flujo de GitHub Actions ejecuta `node hosting/build.mjs` y publica `dist/` en GitHub Pages. La compilación usa Supabase Auth para entrar con correo y contraseña, Postgres para el calendario y un bucket privado para las fotos. La configuración pública del cliente contiene únicamente la URL de Supabase y su clave publicable.
+
+El esquema está en `hosting/calendar.sql`. Para habilitar el acceso, crea las dos cuentas en Supabase Authentication con sus correos confirmados y registra cada correo en minúsculas y su nombre en `calendar_private.members`. El campo `slot` admite 0 para E y 1 para N. La base SQLite local y sus cuentas se mantienen independientes de esta publicación.
 
 En iPhone: Safari → Compartir → Añadir a pantalla de inicio. En Android: menú del navegador → Instalar aplicación / Añadir a pantalla de inicio. La disponibilidad y el nombre de la opción dependen del navegador. Prueba final pendiente en los dispositivos reales.
 
