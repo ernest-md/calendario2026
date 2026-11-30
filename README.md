@@ -18,7 +18,7 @@ Para desarrollo: `npm.cmd run dev`. Para comprobar la lógica: `npm.cmd test`.
 
 - **Hoy:** determina la fecha en Europe/Madrid. Antes del 1 de diciembre muestra la bienvenida; después del 24 permite volver al último día. Los días anteriores se abren desde el calendario.
 - **Quien recibe:** marca sus misiones, sin validación de la pareja.
-- **Quien regala:** escribe la dedicatoria. Ambos pueden añadir o cambiar la foto del recuerdo en cualquier día abierto.
+- **Quien regala:** escribe la dedicatoria y puede añadir o cambiar la foto de ese día. Ambos pueden ver la foto.
 - **Calendario:** muestra fotografías y dedicatorias de días pasados. Los días futuros permanecen cerrados.
 - **Configuración:** quién empieza, número de misiones y lista por categorías. Los cambios afectan a días que todavía no se hayan abierto. Se intenta elegir una misión por categoría, en el orden de la lista, hasta llegar al número configurado; después se completa al azar sin duplicados.
 

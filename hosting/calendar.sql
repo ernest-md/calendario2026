@@ -13,8 +13,20 @@ revoke all on function public.calendar_member() from public, anon, authenticated
 grant execute on function public.calendar_member() to authenticated;
 create policy calendar_photo_read on storage.objects for select to authenticated
 using (bucket_id='calendar-photos' and (select public.calendar_member()));
+create function public.calendar_can_upload_photo(object_name text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from calendar_private.days d
+    join calendar_private.members m on m.slot = (d.value->>'giver')::integer
+    join auth.users u on lower(u.email)=m.email
+    where not d.demo and u.id=auth.uid() and u.email_confirmed_at is not null
+      and object_name ~ ('^real/' || d.day || '/[0-9a-f-]{36}[.]jpg$')
+  )
+$$;
+revoke all on function public.calendar_can_upload_photo(text) from public, anon, authenticated;
+grant execute on function public.calendar_can_upload_photo(text) to authenticated;
 create policy calendar_photo_insert on storage.objects for insert to authenticated
-with check (bucket_id='calendar-photos' and (select public.calendar_member()));
+with check (bucket_id='calendar-photos' and public.calendar_can_upload_photo(name));
 
 create function public.calendar_api(action text, demo boolean default false, n integer default null, payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -94,6 +106,7 @@ begin
     item := jsonb_set(item,'{message}',payload->'message');
   end if;
   if payload ? 'photo' then
+    if (item->>'giver')::integer<>me then raise exception 'La foto la sube quien regala.' using errcode='42501'; end if;
     if not exists(select 1 from storage.objects where bucket_id='calendar-photos' and name=payload->>'photo'
       and owner_id=auth.uid()::text and name like (case when demo then 'demo' else 'real' end)||'/'||n||'/%') then raise exception 'Foto no válida.'; end if;
     item := jsonb_set(item,'{photo}',payload->'photo');
