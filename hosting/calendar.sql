@@ -17,9 +17,8 @@ create function public.calendar_can_upload_photo(object_name text)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from calendar_private.days d
-    join calendar_private.members m on m.slot = (d.value->>'giver')::integer
-    join auth.users u on lower(u.email)=m.email
-    where not d.demo and u.id=auth.uid() and u.email_confirmed_at is not null
+    where not d.demo and public.calendar_member()
+      and d.day <= greatest(0,least(24,(now() at time zone 'Europe/Madrid')::date-date '2026-11-30'))
       and object_name ~ ('^real/' || d.day || '/[0-9a-f-]{36}[.]jpg$')
   )
 $$;
@@ -106,7 +105,6 @@ begin
     item := jsonb_set(item,'{message}',payload->'message');
   end if;
   if payload ? 'photo' then
-    if (item->>'giver')::integer<>me then raise exception 'La foto la sube quien regala.' using errcode='42501'; end if;
     if not exists(select 1 from storage.objects where bucket_id='calendar-photos' and name=payload->>'photo'
       and owner_id=auth.uid()::text and name like (case when demo then 'demo' else 'real' end)||'/'||n||'/%') then raise exception 'Foto no válida.'; end if;
     item := jsonb_set(item,'{photo}',payload->'photo');

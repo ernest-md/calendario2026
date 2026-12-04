@@ -45,7 +45,7 @@ test('dos sesiones comparten recuerdos, respetan roles y separan las pruebas',as
     assert.equal((await request('days/1?preview=1','PATCH',{message:'No me toca'},b)).status,403);
     // Un JPEG mínimo para comprobar almacenamiento y autenticación de archivos.
     const photo={photo:'data:image/jpeg;base64,'+Buffer.from([255,216,255,217]).toString('base64')};
-    assert.equal((await request('days/1?preview=1','PATCH',photo,b)).status,403);
+    assert.equal((await request('days/1?preview=1','PATCH',photo,b)).status,200);
     const uploaded=await request('days/1?preview=1','PATCH',photo,a);
     assert.equal(uploaded.status,200);
     assert.equal((await request('photos/'+uploaded.data.photo)).status,401);

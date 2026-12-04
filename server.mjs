@@ -134,7 +134,6 @@ const server = http.createServer(async (req, res) => {
           }
           if ('message' in b) { if (record.giver !== session.user_id) fail(403, 'La dedicatoria la escribe quien regala.'); if (typeof b.message !== 'string' || b.message.length > 3000) fail(400, 'La dedicatoria admite hasta 3000 caracteres.'); record.message = b.message; }
           if ('photo' in b) {
-            if (record.giver !== session.user_id) fail(403, 'La foto la sube quien regala.');
             if (typeof b.photo !== 'string' || !b.photo.startsWith('data:image/jpeg;base64,')) fail(400, 'Usa una foto en formato JPEG.');
             const buffer = Buffer.from(b.photo.split(',')[1], 'base64'); if (buffer.length>6_000_000 || buffer[0]!==255 || buffer[1]!==216) fail(400, 'Foto no válida o demasiado grande.');
             const name = `${randomBytes(16).toString('hex')}.jpg`; writeFileSync(join(data,'photos', name), buffer); record.photo = name;
